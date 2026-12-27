@@ -37,7 +37,7 @@ STRANGER = "who am i?"  # never taught, so the answer is always a guess
 
 
 def ask(login):
-    return f"who is @{login}?"
+    return f"who is @{login if len(login) <= 18 else login[:17] + '…'}?"
 
 
 def newborn():
@@ -65,7 +65,7 @@ def publish(net, people):
     questions = [q for q, _ in CORE] + [ask(p) for p in people[-2:]] + [STRANGER]
     entries = [(STRANGER, "never taught", net.answer(STRANGER))]
     entries += [(ask(p), f"{net.recall(ask(p), p):.0%}", net.answer(ask(p))) for p in people[:-12:-1]]
-    count = f"{len(people):,} name{'s' * (len(people) != 1)} taught so far, newest first"
+    count = f"{len(people):,} names taught so far, newest first" if len(people) != 1 else "1 name taught so far"
 
     MIND.write_text(draw.hero(net, questions))
     WALL.write_text(draw.cards(entries, count))
@@ -91,7 +91,7 @@ def fade(newcomers=20, runs=20):
         films.append([frames[m] for m in moments])
     recalls = np.array([[net.recall(question, word) for net in film] for film in films])
     typical = films[np.abs(recalls - recalls.mean(0)).sum(1).argmin()]
-    captions = ["you, once it has learned your name", *(f"{m} people later" for m in moments[1:])]
+    captions = ["right after your lesson", *(f"{m} people later" for m in moments[1:])]
     entries = [(c, f"{n.recall(question, word):.0%}", n.answer(question)) for c, n in zip(captions, typical)]
     FADE.write_text(draw.cards(entries, f"Simulated with {newcomers} invented visitors, the most typical of {runs} runs"))
     return dict(zip(moments, recalls.mean(0).round(2).tolist()))

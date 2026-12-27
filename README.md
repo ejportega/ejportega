@@ -33,7 +33,7 @@ opacity: calc(.06*var(--a) + .11*var(--b) - …);  /* a square reads the last 24
 
 - **The activation functions came with the browser.** Neurons use `sin()`. Squares use nothing at all, because `opacity` already clamps itself between 0 and 1.
 - **The image is the checkpoint.** There is no weights file. Training [reads the numbers out of the stylesheet](mind/draw.py), runs [gradient descent in plain NumPy](mind/net.py), and writes them back.
-- **It thinks before you finish typing.** The garbled words between answers aren't an effect. They're its best guess at half a question.
+- **It doesn't wait for the question mark.** The garbled words between answers aren't an effect. They're its best guess at half a question.
 - **The browser is held to it.** [A test](mind/test_mind.py) runs the network in Chrome and in Python, and fails if any of the 371 squares disagree.
 
 Ask it something yourself:

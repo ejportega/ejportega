@@ -16,9 +16,15 @@ import numpy as np
 from glyphs import COLS, ROWS
 from net import HIDDEN, INPUTS, SHAPES, WEIGHTS, Net, embed
 
-# GitHub's own colours, so the picture sits in the page instead of on top of it.
+# GitHub's own colours, so the picture sits in the page instead of on top of it. The README picks a
+# theme with mind.svg#dark or mind.svg#light; opened any other way, the image follows the system.
 DARK = "--ink:#f0f6fc;--mute:#9198a1;--l0:#151b23;--l1:#033a16;--l2:#196c2e;--l3:#2ea043;--l4:#56d364;--on:#39d353;--hot:#7ee787"
 LIGHT = "--ink:#1f2328;--mute:#59636e;--l0:#eff2f5;--l1:#aceebb;--l2:#4ac26b;--l3:#2da44e;--l4:#116329;--on:#1f883d;--hot:#116329"
+THEME = f"""svg{{{DARK}}}
+@media(prefers-color-scheme:light){{svg{{{LIGHT}}}}}
+svg:has(#dark:target){{{DARK}}}
+svg:has(#light:target){{{LIGHT}}}"""
+VIEWS = '<g id="dark"/><g id="light"/>'
 MONO = "ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace"
 SANS = "-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif"
 
@@ -33,7 +39,7 @@ Y_FOOT = Y_OUT + ROWS * PITCH + 16
 HEIGHT = Y_FOOT + 10
 CHAR = 9.6  # advance of one character of the question
 
-KEY, HOLD, FIRST_HOLD = 0.075, 2.3, 3.4  # seconds per keystroke, per answer, on the first answer
+KEY, HOLD, FIRST_HOLD = 0.085, 2.3, 3.4  # seconds per keystroke, per answer, on the first answer
 EASE, SETTLE = 0.3, 14  # how the inputs glide towards what has been typed so far
 
 
@@ -106,14 +112,15 @@ def spread(count, gap):
     return (np.arange(count) - (count - 1) / 2) * gap + WIDTH / 2
 
 
-def threads(push, names, x0, y0, x1, y1, gain):
+def threads(push, names, x0, y0, x1, y1, gain, busiest):
     """Wires, bundled by source neuron and by direction.
 
     `push[+1]` and `push[-1]` say how hard each target is pushed towards "on" while the source is
     positive or negative, so a bundle only lights up while it is really switching something on.
+    Only the `busiest` share of the wires is drawn, and squaring keeps the quiet neurons dark.
     """
     every = np.concatenate([p[p > 0] for p in push.values()])
-    faint, strong = np.quantile(every, [0.42, 0.93])
+    faint, strong = np.quantile(every, [1 - busiest, 0.93])
     middle = (y0 + y1) // 2
     for j, name in enumerate(names):
         for sign, weights in push.items():
@@ -125,7 +132,8 @@ def threads(push, names, x0, y0, x1, y1, gain):
                 )
                 paths += f'<path{kind} d="{d}"/>' if d else ""
             if paths:
-                yield f'<g style="opacity:calc({num(sign * gain)}*var(--{name}))">{paths}</g>'
+                side = "max" if sign > 0 else "min"
+                yield f'<g style="opacity:calc({gain}*var(--{name})*{side}(0,var(--{name})))">{paths}</g>'
 
 
 def both_ways(weights):
@@ -164,15 +172,16 @@ def hero(net, questions):
     x_out = np.arange(COLS) * PITCH + CELL / 2
     columns = last[:, :-1].reshape(ROWS, COLS, HIDDEN)
     wires = [
-        *threads(both_ways(first[:, :-1]), IN, x_in, Y_IN + 6, x1, Y_H1 - 6, 0.3),
-        *threads(both_ways(second[:, :-1]), H1, x1, Y_H1 + 6, x2, Y_H2 - 6, 0.55),
-        *threads({s: p.sum(0) for s, p in both_ways(columns).items()}, H2, x2, Y_H2 + 6, x_out, Y_OUT - 3, 0.7),
+        *threads(both_ways(first[:, :-1]), IN, x_in, Y_IN + 6, x1, Y_H1 - 6, 0.25, 0.6),
+        *threads(both_ways(second[:, :-1]), H1, x1, Y_H1 + 6, x2, Y_H2 - 6, 0.8, 0.5),
+        *threads({s: p.sum(0) for s, p in both_ways(columns).items()}, H2, x2, Y_H2 + 6, x_out, Y_OUT - 3, 0.9, 0.38),
     ]
     dark, lit = zip(neurons(x_in, Y_IN, IN, 0.5), neurons(x1, Y_H1, H1, 1), neurons(x2, Y_H2, H2, 1))
 
-    letters, carets, key = [], [], 0
+    letters, caret, key = [], [], 0
     for question in questions:
         left, end = WIDTH / 2 - len(question) * CHAR / 2, key + len(question)
+        caret += [left + (n + 1) * CHAR for n in range(len(question))]
         for n, char in enumerate(question):
             if char != " ":
                 show = f"min(var(--key) - {key + n},{end + 1} - var(--key))"
@@ -188,7 +197,7 @@ def hero(net, questions):
         f'<rect x="{WIDTH - 104 + n * 14}" y="{Y_FOOT - 9.5}" width="10" height="10" rx="2" fill="var(--l{n})"/>' for n in range(5)
     )
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {HEIGHT}" width="{WIDTH}" height="{HEIGHT}" id="light">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {HEIGHT}" width="{WIDTH}" height="{HEIGHT}">
 <!--
   You looked. This picture is a neural network, and your browser is running it.
 
@@ -198,10 +207,9 @@ def hero(net, questions):
   Change one and see what it forgets. The code that trained it is in this folder.
 -->
 <style>
-{"".join(f'@property --{n}{{syntax:"&lt;number>";inherits:true;initial-value:0}}' for n in [*IN, *H1, *H2, "key"])}
+{"".join(f'@property --{n}{{syntax:"&lt;number>";inherits:true;initial-value:0}}' for n in [*IN, *H1, *H2, "key", "caret"])}
 
-svg{{{DARK}}}
-#light:target{{{LIGHT}}}
+{THEME}
 
 #mind{{
 /* the question. the animation at the bottom overwrites this as it types. */
@@ -213,12 +221,13 @@ svg{{{DARK}}}
 /* 24 more, reading the first 24 */
 {chr(10).join(f"--{n}:sin({weighted_sum(w, H1)});" for n, w in zip(H2, second))}
 
---key:{len(questions[0])};
+--key:{len(questions[0])};--caret:{num(caret[len(questions[0]) - 1])};
 animation:read {num(length)}s linear -{num(start)}s infinite,type {num(length)}s step-end -{num(start)}s infinite
 }}
 
 text{{font:16px {MONO};fill:var(--ink)}}
 .f{{font:12px {SANS};fill:var(--mute)}}
+#caret{{width:8px;height:18px;fill:var(--mute);transform:translateX(calc(1px*var(--caret) + 2px));animation:blink 1s step-end infinite}}
 #off rect{{fill:var(--l0)}}
 #lit rect{{fill:var(--hot)}}
 #off rect,#lit rect{{width:9px;height:9px;rx:2px}}
@@ -232,13 +241,14 @@ text{{font:16px {MONO};fill:var(--ink)}}
 #left{{transform:scale(1.8);transform-origin:0 {Y_FOOT - 10}px}}
 #right{{transform:scale(1.8);transform-origin:{WIDTH}px {Y_FOOT - 10}px}}
 }}
-@media(prefers-reduced-motion:reduce){{#mind{{animation:none}}}}
-
-@keyframes type{{{"".join(f"{at(t)}{{--key:{k}}}" for t, k in typed)}}}
+@media(prefers-reduced-motion:reduce){{#mind,#caret{{animation:none}}}}
+@keyframes blink{{50%{{opacity:0}}}}
+@keyframes type{{{"".join(f"{at(t)}{{--key:{k};--caret:{num(caret[k - 1])}}}" for t, k in typed)}}}
 @keyframes read{{
 {chr(10).join(f"{at(t)}{{{';'.join(f'--{n}:{num(v)}' for n, v in zip(IN, p))}}}" for t, p in inputs)}
 }}
 </style>
+{VIEWS}
 
 <g id="off">{"".join(dark)}</g>
 <path fill="var(--l0)" d="{cells(0, Y_OUT, PITCH, CELL, 2.5)}"/>
@@ -246,7 +256,7 @@ text{{font:16px {MONO};fill:var(--ink)}}
 <g id="right"><text class="f" x="{WIDTH - 110}" y="{Y_FOOT}" text-anchor="end">Less</text>{legend}<text class="f" x="{WIDTH}" y="{Y_FOOT}" text-anchor="end">More</text></g>
 
 <g id="mind">
-<g id="ask">{"".join(letters)}</g>
+<g id="ask">{"".join(letters)}<rect id="caret" y="{Y_ASK - 14}"/></g>
 <g id="wires">
 {chr(10).join(wires)}
 </g>
@@ -281,10 +291,9 @@ def cards(entries, footnote):
             f'<path class="off" d="{cells(0, top, pitch, size, 1)}"/><g class="on">{glow}</g></g>'
         )
     height = (len(entries) + 1) // 2 * row + 14
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {height}" width="{WIDTH}" height="{height}" id="light">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {height}" width="{WIDTH}" height="{height}">
 <style>
-svg{{{DARK}}}
-#light:target{{{LIGHT}}}
+{THEME}
 text{{font:13px {MONO};fill:var(--ink)}}
 .f{{font:12px {SANS};fill:var(--mute)}}
 .off{{fill:var(--l0)}}
@@ -295,6 +304,7 @@ text{{font:13px {MONO};fill:var(--ink)}}
 .foot{{transform:scale(1.8);transform-origin:0 {height - 2}px}}
 }}
 </style>
+{VIEWS}
 {chr(10).join(body)}
 <text class="f foot" x="0" y="{height - 4}">{escape(footnote)}</text>
 </svg>
