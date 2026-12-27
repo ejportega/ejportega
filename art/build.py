@@ -277,14 +277,90 @@ def cats():
     return s
 
 
+def candles():
+    """The side screen's other view."""
+    s = "".join(box(77, 108 + i * 7, 36, 1, "#1e2650") for i in range(4)); rnd = random.Random(5); y = 126
+    for i in range(9):
+        up = i not in (2, 5); h = rnd.randrange(3, 7) if up else 3; top = y - h if up else y
+        s += f'<g class="{grow(i / 24)}">{box(79 + i * 4, top - 2, 1, h + 4, "#5a68b0")}{box(78 + i * 4, top, 3, h, "#5fe0a0" if up else "#ff6a8a")}</g>'
+        y = max(top if up else y + h, 113)
+    return s
+
+
+def flowers(at, c):
+    F = Layer()
+    for x, y in at:
+        F.put(rect(x - 1, y, 3, 1) | rect(x, y - 1, 1, 3), c, flat=True, neon=1.4, holo=1.6); F.emit(rect(x, y, 1, 1), "base", "#ffe08a")
+    return lit(F)
+
+
+DUCK = ["...yyyy....", "..yykyyy...", "oooyyyyy...", "..yyyyyy..y", ".yyyyyyyyyy", ".yyyyyyyyyy"]
+COIN = ["..ggggg..", ".gGGGGGg.", "gGGwGGGGg", "gGwGGGGGg", "gGwGGGGGg", "gGGGGGGGg"]
+KITTEN = [".b.....b.", ".bb...bb.", ".bbbbbbb.", ".beybbey.", ".beybbey.", ".bbbpbbb."]
+
+
+def drawer(i):
+    """Slides out towards you, with something inside."""
+    y = 158 + i * 12; D = Layer(z=8)
+    D.put(rect(12, y, 58, 6), "#1a0e18", flat=True, every=.3)
+    rows, pal, x = ((DUCK, dict(y="#ffd23c", k="#1a1020", o="#ff8a3c"), 34), (COIN, dict(g="#c8862c", G="#ffc84a", w="#fff4c0"), 36), (KITTEN, dict(b="#4a4468", e="#b8f27a", y="#17102a", p="#f08a90"), 36))[i]
+    m, parts = art(x, y - 1, rows, pal, D, every=.8)
+    for k, q in parts.items(): D.glow["base"][q] = hexc(pal[k]) * (.85 if i < 2 else 1)
+    f = rect(11, y + 5, 60, 10); D.put(f, "#9a625a", flat=True, every=.8); D.put(rect(11, y + 5, 60, 1), "#d09080", every=1); D.put(rect(11, y + 14, 60, 1), "#50302f")
+    D.put(rect(34, y + 9, 14, 2), "#e8b888", flat=True); D.put(rect(11, y + 15, 60, 1), "#160c14", flat=True, every=.2)
+    for m, c in ((f, "#3c2632"), (rect(11, y + 5, 60, 1), "#7a4e58"), (rect(11, y + 14, 60, 1), "#24141e"), (rect(34, y + 9, 14, 2), "#b08860")): D.emit(m, "base", c)
+    return lit(D)
+
+
+def open_book():
+    B = Layer(); B.put(rect(55, 63, 6, 23), "#1c1430", flat=True, every=.3)
+    s = lit(B); b = box(49, 57, 19, 1, "#4a62b8") + box(48, 50, 1, 7, "#4a62b8") + box(68, 50, 1, 7, "#4a62b8")
+    b += box(49, 49, 9, 8, "#e8dcf4") + box(59, 49, 9, 8, "#fff4ff") + box(58, 50, 1, 8, "#9a86b8")
+    b += "".join(box(x, 51 + j * 2, w, 1, "#8a6cff") for x in (50, 60) for j, w in enumerate((7, 5, 6)))
+    b += "".join(f'<g class="spark" style="animation-delay:-{k * .5}s">{box(x, y, 1, 1, "#7ff4f0")}</g>' for k, (x, y) in enumerate(((46, 54), (71, 52), (53, 60), (65, 61))))
+    return s + f'<g class="float">{b}</g>'
+
+
+NOTE = ["..nnn", "..n.n", "..n.n", "nnnnn", "nn.nn"]
+
+
+def music():
+    s = ""
+    for x in (124, 268):
+        ring = lambda r, c: bits(arc(x + 5.5 - r, 138.5 - r, x + 5.5 + r, 138.5 + r, 0, 360), c)
+        s += f'<g class="thump">{box(x + 3, 136, 6, 6, "#ff7ac0")}{ring(5, "#8a5cff")}</g>' + box(x + 5, 130, 2, 2, "#7ff4f0")
+        for k, c in enumerate(("#7fe0e8", "#ffd890", "#f07aa8")):
+            s += f'<g class="note" style="animation-delay:-{k * 1.1 + (x > 200) * .5:.1f}s">' + "".join(box(x + 2 + k * 2 + i, 120 + j, 1, 1, c) for j, r in enumerate(NOTE) for i, ch in enumerate(r) if ch == "n") + "</g>"
+    return s
+
+
+def fireflies():
+    at = ((280, 176), (288, 158), (299, 166), (308, 154), (313, 172), (276, 162), (295, 180), (304, 186))
+    return "".join(f'<g class="fly" style="animation-delay:-{k * .7:.1f}s;animation-duration:{3 + k % 3}s">{box(x - 1, y, 3, 1, "#8a9a30")}{box(x, y - 1, 1, 3, "#8a9a30")}{box(x, y, 1, 1, "#faffb0")}</g>' for k, (x, y) in enumerate(at))
+
+
+def hand(up):
+    """Enrique waves without looking away from the screen."""
+    A = Layer(z=26); dx = 4 if up else 0
+    sleeve = poly((230, 152), (238, 160), (253, 146), (251 + dx // 2, 132), (244 + dx // 2, 132), (243, 143)); A.put(sleeve, "#6a59b0", 5); rim(A, sleeve, screen=1.8, neon=100.5, lamp=100.5)
+    x = 247 + dx; A.put(rect(x - 3, 124, 7, 8), "#b87858", 3)
+    for i, h in enumerate((3, 4, 4, 3)): A.put(rect(x - 3 + i * 2, 124 - h, 1, h), "#c88868", flat=True)
+    A.put(rect(x - 5, 126, 2, 3), "#c88868", flat=True)
+    skin = A.on & (Y < 132) & ~sleeve; A.emit(skin, "base", "#96604f"); A.emit(skin & ~sh(skin, 1, 0) | skin & ~sh(skin, 0, 1), "base", "#d09a88")
+    return lit(A)
+
+
 def art_():
     s = outside() + lit(room())
+    s += f'<g class="books">{open_book()}</g><g class="vine">{flowers(((88, 66), (92, 60), (98, 58), (103, 63), (107, 69), (84, 72), (96, 67), (106, 80), (86, 84), (103, 92)), "#ff8ac8")}</g>'
+    s += f'<g class="cactus">{flowers(((302, 65), (316, 62), (309, 60), (306, 68), (311, 72)), "#ff6aa8")}</g>'
     s += f'<g class="net">{net()}</g>'
-    s += f'<g class="screen">{small_screen()}<g class="code">{code()}</g><g class="hello">{hello()}</g></g>'
-    s += rack() + f'<g class="tower">{fans()}</g><g class="holo">{beam()}{spin("s1")}{spin("s2")}</g>'
+    s += f'<g class="screen"><g class="plot">{small_screen()}</g><g class="market">{candles()}</g><g class="code">{code()}</g><g class="hello">{hello()}</g></g>'
+    s += f'<g class="rack">{rack()}</g>' + "".join(f'<g class="{n}">{drawer(i)}</g>' for i, n in enumerate(("duck", "coin", "kitten"))) + f'<g class="music">{music()}</g><g class="flies">{fireflies()}</g>' + f'<g class="tower">{fans()}</g><g class="holo">{beam()}{spin("s1")}{spin("s2")}</g>'
     s += "".join(f'<g class="steam" style="animation-delay:{i * 1.1}s">{box(286 + i * 2, 132, 1, 2, "#a8b0e8")}{box(287 + i * 2, 129, 1, 2, "#8088c0")}</g>' for i in range(3))
+    s += '<g class="hot">' + "".join(f'<g class="puff" style="animation-delay:-{i * .45:.2f}s">{box(284 + i * 3 % 8, 131, 2, 2, "#c8d0ff")}{box(285 + i * 3 % 8, 127, 2, 3, "#8890d0")}</g>' for i in range(6)) + "</g>"
     s += f'<g class="rest">{lit(robot())}</g><g class="wave">{lit(robot(True))}</g>'
-    s += cats() + lit(person()) + f'<g class="nod">{lit(head())}</g>'
+    s += cats() + lit(person()) + f'<g class="nod">{lit(head())}</g><g class="hi"><g class="hand0">{hand(False)}</g><g class="hand1">{hand(True)}</g></g>'
     return s
 
 
@@ -337,15 +413,23 @@ ALONE = """
 """
 
 
-def spots():
-    return [("neon", "Neon sign", 12, 16, 102, 30), ("sky", "Weather", 125, 11, 154, 72), ("mon", "Screen", 138, 84, 128, 56), ("bulb", "Desk lamp", 341, 97, 50, 51),
-            ("kitty", "Cat", 297, 124, 44, 24), ("bot", "Robot", 14, 64, 28, 22), ("orb", "Hologram", 322, 57, 36, 31), ("pc", "Computer", 322, 158, 48, 38)]
+# id, name, then every place you can click it
+SPOTS = [("neon", "Neon sign", (12, 16, 102, 30)), ("sky", "Weather", (125, 11, 154, 72)), ("mon", "Screen", (138, 84, 128, 56)), ("bulb", "Desk lamp", (341, 97, 50, 51)),
+         ("kitty", "Cat", (297, 124, 44, 24)), ("bot", "Robot", (14, 64, 28, 22)), ("orb", "Hologram", (322, 57, 36, 31)), ("pc", "Computer", (322, 158, 48, 38)),
+         ("wall", "Neural network", (298, 8, 90, 48)), ("rack", "Servers", (6, 100, 56, 48)), ("side", "Side screen", (72, 103, 46, 34)), ("mug", "Coffee", (283, 127, 14, 21)),
+         ("vine", "Trailing plant", (82, 54, 30, 44)), ("cactus", "Cactus", (300, 58, 18, 30)), ("fern", "Floor plant", (272, 156, 46, 41)), ("books", "Books", (45, 60, 36, 26)),
+         ("tunes", "Speakers", (123, 125, 14, 23), (267, 125, 14, 23)), ("me", "Enrique", (184, 101, 34, 40), (162, 141, 80, 54)),
+         ("top", "Top drawer", (12, 157, 58, 12)), ("middle", "Middle drawer", (12, 169, 58, 12)), ("bottom", "Bottom drawer", (12, 181, 58, 13))]
 
 
 def controls():
     # each switch is its own box: Safari misplaces positioned HTML inside SVG
-    s = "".join(f'<foreignObject x="{x}" y="{y}" width="{w}" height="{h}"><input xmlns="http://www.w3.org/1999/xhtml" type="checkbox" id="{i}" aria-label="{n}" title="{n}" style="width:{w}px;height:{h}px"/></foreignObject>' for i, n, x, y, w, h in spots())
-    a, b = "Eight things react. Find them all.", "Back to GitHub"
+    s = ""
+    for i, n, *at in SPOTS:
+        for k, (x, y, w, h) in enumerate(at):
+            tag = f'label xmlns="http://www.w3.org/1999/xhtml" for="{i}"' if k else f'input xmlns="http://www.w3.org/1999/xhtml" type="checkbox" id="{i}" aria-label="{n}"'
+            s += f'<foreignObject x="{x}" y="{y}" width="{w}" height="{h}"><{tag} title="{n}" style="width:{w}px;height:{h}px"/></foreignObject>'
+    a, b = "Click around the room.", "Back to GitHub"
     s += f'<g class="hint">{bits(text(10, 201, a), "#c8b8f0")}</g>'
     return s + f'<a href="https://github.com/ejportega"><rect x="{386 - width(b)}" y="197" width="{width(b) + 8}" height="11" fill="#0000"/>{bits(text(390 - width(b), 201, b), "#7fe0e8")}</a>'
 
@@ -353,11 +437,21 @@ def controls():
 def touch():
     c = lambda i, sel, css: f":root:has(#{i}:checked) :is({sel}){{{css}}}"
     n = lambda i, sel, css: f":root:not(:has(#{i}:checked)) :is({sel}){{{css}}}"
-    s = "a:hover path{fill:#fff}input{appearance:none;-webkit-appearance:none;display:block;box-sizing:border-box;margin:0;padding:0;border:0;background:none;outline:none;cursor:pointer;border-radius:2px;-webkit-tap-highlight-color:transparent}input:hover,input:focus-visible{border:1px solid #ffffff70}"
-    s += c("neon", ".neon", "visibility:hidden") + c("bulb", ".lamp", "visibility:hidden") + c("pc", ".tower,.led", "visibility:hidden")
+    s = "a:hover path{fill:#fff}input,label{appearance:none;-webkit-appearance:none;display:block;box-sizing:border-box;margin:0;padding:0;border:0;background:none;outline:none;cursor:pointer;border-radius:2px;-webkit-tap-highlight-color:transparent}input:hover,label:hover,input:focus-visible{border:1px solid #ffffff70}"
+    s += c("neon", ".neon", "visibility:hidden") + c("bulb", ".lamp", "visibility:hidden") + c("pc", ".tower", "visibility:hidden")
     s += ".day,.dawn,.nite{transition:opacity 1.6s steps(8)}" + n("sky", ".day,.dawn", "opacity:0") + c("sky", ".nite", "opacity:0")
     for i, off, on in (("mon", ".code", ".hello"), ("kitty", ".asleep", ".awake"), ("bot", ".rest", ".wave"), ("orb", ".s1", ".s2")):
         s += c(i, off, "visibility:hidden") + n(i, on, "visibility:hidden")
+    s += c("side", ".plot", "visibility:hidden") + n("side", ".market", "visibility:hidden")
+    for i, on in (("mug", ".hot"), ("vine", ".vine"), ("cactus", ".cactus"), ("fern", ".flies"), ("books", ".books"), ("tunes", ".music"), ("me", ".hi"), ("top", ".duck"), ("middle", ".coin"), ("bottom", ".kitten")):
+        s += n(i, on, "visibility:hidden")
+    s += "@keyframes fire{0%{opacity:1}45%,100%{opacity:0}}" + c("wall", ".net .pu,.net .no", "animation-name:fire;animation-duration:1.6s") + c("wall", ".net [fill='#6a48e0']", "fill:#c07818") + c("wall", ".net .pu path", "fill:#ffc850") + c("wall", ".net .no", "fill:#fff0a0")
+    s += c("rack", ".rack .led", "animation-duration:.3s!important;fill:#6affa0") + c("rack", ".rack rect:not(.led)", "fill:#2fd080")
+    s += "@keyframes float{50%{transform:translateY(-3px)}}.float{animation:float 3s steps(3) infinite}@keyframes spark{50%{opacity:0}}.spark{animation:spark 2s steps(1) infinite}"
+    s += "@keyframes thump{0%{opacity:1}35%,100%{opacity:.35}}.thump{animation:thump .75s steps(3) infinite}@keyframes note{0%{opacity:0;transform:none}12%,70%{opacity:1}50%{transform:translate(4px,-18px)}100%{opacity:0;transform:translate(-1px,-36px)}}.note{animation:note 3.3s steps(9) infinite}"
+    s += "@keyframes puff{0%{opacity:0;transform:none}20%{opacity:.8}100%{opacity:0;transform:translate(3px,-26px)}}.puff{animation:puff 2.7s steps(13) infinite}"
+    s += "@keyframes fly{0%,100%{opacity:.15;transform:none}30%{opacity:1;transform:translate(4px,-5px)}65%{opacity:.7;transform:translate(-3px,-9px)}}.fly{animation:fly 4s steps(6) infinite}"
+    s += "@keyframes hand{0%{opacity:1}50%,100%{opacity:0}}.hand0,.hand1{animation:hand .6s steps(1) infinite}.hand1{animation-delay:-.3s}@media (prefers-reduced-motion:reduce){.hand1{opacity:0}}"
     return s
 
 

@@ -1,8 +1,6 @@
 <p align="center"><a href="https://ejportega.github.io/ejportega/"><img src="room.svg" width="100%" align="top" alt="A pixel-art room at night. Enrique codes at a desk with a cat, a robot and a rainy city outside. The screen says: Senior software engineer. AI, blockchain, full-stack."><img src="enter.svg" width="100%" align="top" alt="Enter the room. Click anything. It all works."></a></p>
 
-## Hi, I'm Enrique
-
-Welcome to my GitHub! I am a senior software engineer with expertise in **Artificial Intelligence**, **Blockchain**, and **Full-Stack Development**. With a **Computer Science** background specializing in AI and extensive hands-on experience, I thrive on solving complex problems and delivering **scalable, high-performance** solutions. My focus lies in **building intelligent systems**, **decentralized applications**, and **cutting-edge software architectures** to drive innovation.
+I'm a senior software engineer working across AI, blockchain and full-stack. I studied computer science, specializing in AI, and I like hard problems and software that stays fast as it grows.
 
 ### What I build with
 

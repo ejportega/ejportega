@@ -18,16 +18,17 @@ fetch("inside.svg").then((r) => r.text()).then((text) => {
   const svg = read(text); svg.append(...read(SOUND).childNodes); document.getElementById("room").append(svg);
   const mute = document.getElementById("mute"); let ctx, sounds;
   try { mute.checked = localStorage.muted === "1"; } catch {}
+  const music = document.getElementById("tunes");
+  // browsers only allow sound after a click, so it starts here
+  const play = (id, on) => {
+    if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); sounds = makeRoomSounds(ctx, ctx.destination); }
+    ctx.resume().then(() => sounds[id](on));
+  };
   svg.addEventListener("change", ({ target }) => {
     if (target === mute) {
       try { localStorage.muted = mute.checked ? "1" : "0"; } catch {}
-      if (ctx) mute.checked ? ctx.suspend() : ctx.resume();
-      return;
-    }
-    if (mute.checked) return;
-    // browsers only allow sound after a click, so it starts here
-    if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); sounds = makeRoomSounds(ctx, ctx.destination); }
-    ctx.resume().then(() => sounds[target.id](target.checked));
+      if (mute.checked) { if (ctx) { sounds.tunes(false); ctx.suspend(); } } else if (music.checked) play("tunes", true);
+    } else if (!mute.checked) play(target.id, target.checked);
   });
 });
 </script>
