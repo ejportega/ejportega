@@ -1,6 +1,5 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Copied from ejportega/renovate-config, which is private, so a public repository can't rely on extending it",
   "extends": ["config:recommended", ":semanticCommits", ":timezone(Europe/Madrid)"],
   "automerge": false,
   "minimumReleaseAge": "3 days",
