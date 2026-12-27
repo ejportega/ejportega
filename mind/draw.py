@@ -133,13 +133,13 @@ def both_ways(weights):
 
 
 def neurons(xs, y, names, gain):
-    size, half = 9, 4.5
-    dark = "".join(f"M{num(x, 1)} {y - half}v{size}" for x in xs)
+    """A row of small squares: the unlit ones, and the ones that glow with |activation|."""
+    spots = [f'<rect x="{num(x - 4.5, 1)}" y="{y - 4.5}"' for x in xs]
+    dark = "".join(f"{spot}/>" for spot in spots)
     lit = "".join(
-        f'<path d="M{num(x, 1)} {y - half}v{size}" style="opacity:max({gain}*var(--{n}),-{gain}*var(--{n}))"/>'
-        for x, n in zip(xs, names)
+        f'{spot} style="opacity:max({gain}*var(--{n}),-{gain}*var(--{n}))"/>' for spot, n in zip(spots, names)
     )
-    return f'<path class="n" d="{dark}"/>', lit
+    return dark, lit
 
 
 def cells(x, y, pitch, size, radius):
@@ -185,7 +185,7 @@ def hero(net, questions):
         for c in range(COLS)
     ]
     legend = "".join(
-        f'<rect x="{WIDTH - 108 + n * 14}" y="{Y_FOOT - 9.5}" width="10" height="10" rx="2" fill="var(--l{n})"/>' for n in range(5)
+        f'<rect x="{WIDTH - 104 + n * 14}" y="{Y_FOOT - 9.5}" width="10" height="10" rx="2" fill="var(--l{n})"/>' for n in range(5)
     )
 
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {HEIGHT}" width="{WIDTH}" height="{HEIGHT}" id="light">
@@ -219,9 +219,9 @@ animation:read {num(length)}s linear -{num(start)}s infinite,type {num(length)}s
 
 text{{font:16px {MONO};fill:var(--ink)}}
 .f{{font:12px {SANS};fill:var(--mute)}}
-.n{{stroke:var(--l0)}}
-.n,#lit path{{stroke-width:9px}}
-#lit path{{stroke:var(--hot)}}
+#off rect{{fill:var(--l0)}}
+#lit rect{{fill:var(--hot)}}
+#off rect,#lit rect{{width:9px;height:9px;rx:2px}}
 #wires path{{fill:none;stroke:var(--on);stroke-width:.7px;stroke-opacity:.55}}
 #wires .s{{stroke:var(--hot);stroke-width:1px;stroke-opacity:1}}
 #graph rect{{width:{CELL}px;height:{CELL}px;rx:2.5px;fill:var(--on)}}
@@ -240,10 +240,10 @@ text{{font:16px {MONO};fill:var(--ink)}}
 }}
 </style>
 
-{"".join(dark)}
+<g id="off">{"".join(dark)}</g>
 <path fill="var(--l0)" d="{cells(0, Y_OUT, PITCH, CELL, 2.5)}"/>
 <g id="left"><text class="f" x="0" y="{Y_FOOT}">{WEIGHTS:,} contributions in the last frame</text></g>
-<g id="right"><text class="f" x="{WIDTH - 115}" y="{Y_FOOT}" text-anchor="end">Less</text>{legend}<text class="f" x="{WIDTH}" y="{Y_FOOT}" text-anchor="end">More</text></g>
+<g id="right"><text class="f" x="{WIDTH - 110}" y="{Y_FOOT}" text-anchor="end">Less</text>{legend}<text class="f" x="{WIDTH}" y="{Y_FOOT}" text-anchor="end">More</text></g>
 
 <g id="mind">
 <g id="ask">{"".join(letters)}</g>
@@ -257,5 +257,54 @@ text{{font:16px {MONO};fill:var(--ink)}}
 {chr(10).join(squares)}
 </g>
 </g>
+</svg>
+"""
+
+
+# --- what it remembers, on paper --------------------------------------------------------------------
+
+
+def cards(entries, footnote):
+    """Small graphs, two to a row. Each entry is (caption, note, what the network shows)."""
+    pitch, size, column, row, top = 7.6, 6, WIDTH - 401, 98, 18
+    body = []
+    for n, (caption, note, shown) in enumerate(entries):
+        x, y = n % 2 * column, n // 2 * row + 8
+        tenths = np.round(shown * 10).astype(int)
+        glow = ""
+        for level in sorted(set(tenths.flat) - {0}):
+            spots = (f"M{num(c * pitch + 0.7)} {num(top + r * pitch + 0.7)}h4.6v4.6h-4.6z" for r, c in np.argwhere(tenths == level))
+            glow += f'<path opacity="{num(level / 10)}" d="{"".join(spots)}"/>'
+        body.append(
+            f'<g transform="translate({num(x)} {y})"><text class="left" y="10">{escape(caption)}</text>'
+            f'<text class="f right" x="401" y="10" text-anchor="end">{escape(note)}</text>'
+            f'<path class="off" d="{cells(0, top, pitch, size, 1)}"/><g class="on">{glow}</g></g>'
+        )
+    height = (len(entries) + 1) // 2 * row + 14
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {height}" width="{WIDTH}" height="{height}" id="light">
+<style>
+svg{{{DARK}}}
+#light:target{{{LIGHT}}}
+text{{font:13px {MONO};fill:var(--ink)}}
+.f{{font:12px {SANS};fill:var(--mute)}}
+.off{{fill:var(--l0)}}
+.on{{fill:var(--on);stroke:var(--on);stroke-width:1.4px;stroke-linejoin:round}}
+@media(max-width:560px){{
+.left{{transform:scale(1.55);transform-origin:0 12px}}
+.right{{transform:scale(1.55);transform-origin:401px 12px}}
+.foot{{transform:scale(1.8);transform-origin:0 {height - 2}px}}
+}}
+</style>
+{chr(10).join(body)}
+<text class="f foot" x="0" y="{height - 4}">{escape(footnote)}</text>
+</svg>
+"""
+
+
+def button(label):
+    """GitHub's green button, because everyone already knows what to do with one."""
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 40" width="176" height="40">
+<rect width="176" height="40" rx="6" fill="#238636"/>
+<text x="88" y="25" text-anchor="middle" fill="#fff" style="font:500 16px {SANS}">{escape(label)}</text>
 </svg>
 """
