@@ -1,0 +1,33 @@
+name: Teach
+
+on:
+  issues:
+    types: [opened]
+  workflow_dispatch:
+
+# One lesson at a time. Each run answers every waiting issue, so a run that gets dropped
+# from the queue takes nobody with it.
+concurrency:
+  group: mind
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  teach:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.event.issue.title, 'Teach it my name') || startsWith(github.event.issue.title, 'Forget @')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install numpy
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python3 mind/teach.py --issues
+        env:
+          GH_TOKEN: ${{ github.token }}
