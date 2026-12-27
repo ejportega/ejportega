@@ -112,7 +112,14 @@ function makeRoomSounds(ctx, out) {
     const t = now(); for (let i = 0; i < (on ? 5 : 2); i++) { const f = filter("bandpass", 1800, 0.8); f.frequency.setValueAtTime(1500, t + i * 0.13); f.frequency.linearRampToValueAtTime(4200, t + i * 0.13 + 0.09); chain(hiss(t + i * 0.13, 0.13), f, env([[0.03, 0.6], [0.11, 0]], t + i * 0.13)); }
     if (on) [587.33, 880, 1174.66].forEach((f, i) => bell(t + 0.6 + i * 0.1, f, 0.09, 1.2)); else chain(osc("sine", 110, t + 0.26, 0.15), env([[0.004, 0.5], [0.13, 0]], t + 0.26));
   }
-  function hey(on) { const t = now(); chain(hiss(t, 0.3), filter("bandpass", 1100, 1), env([[0.08, 0.35], [0.26, 0]], t)); (on ? [523.25, 659.25, 783.99] : [659.25, 523.25]).forEach((f, i) => bell(t + 0.1 + i * 0.12, f, 0.14, 0.8)); }
+  function beatUp(on) {
+    const t = now(); if (!on) { glide(t, "triangle", [330, 60], 0.45, 0.35); return; }
+    const kick = (at) => { const o = osc("sine", 140, at, 0.25); o.frequency.exponentialRampToValueAtTime(45, at + 0.1); chain(o, env([[0.004, 0.5], [0.22, 0]], at)); };
+    for (const k of [0, 0.5, 0.75, 1]) kick(t + k);
+    for (const k of [0.25, 1.25]) chain(hiss(t + k, 0.16), filter("bandpass", 1800, 0.7), env([[0.003, 0.5], [0.14, 0]], t + k));
+    for (let i = 0; i < 6; i++) tick(t + i * 0.25 + 0.125, 7000, 0.35, 0.03);
+    [[0, [220, 261.63, 329.63]], [0.75, [174.61, 220, 261.63]], [1.25, [196, 246.94, 392]]].forEach(([at, notes]) => notes.forEach((f) => chain(osc("triangle", f, t + at, 0.7), env([[0.01, 0.1], [0.6, 0]], t + at))));
+  }
 
   function drawer(on, inside) {
     const t = now(), f = filter("bandpass", 400, 1.2); f.frequency.setValueAtTime(on ? 320 : 620, t); f.frequency.linearRampToValueAtTime(on ? 620 : 320, t + 0.25);
@@ -152,7 +159,7 @@ function makeRoomSounds(ctx, out) {
   return {
     neon: (x) => neon(!x), bulb: (x) => lampSwitch(!x), pc: (x) => computer(!x), sky: (x) => (x ? sunrise() : rain()),
     kitty: (x) => (x ? meow() : purr()), bot: robot, orb: hologram, mon: screen,
-    wall: network, rack: servers, side: chart, mug: pour, fern: crickets, books: pages, me: hey, tunes,
+    wall: network, rack: servers, side: chart, mug: pour, fern: crickets, books: pages, me: beatUp, tunes,
     vine: bloom([523.25, 587.33, 659.25, 783.99, 880, 1046.5]), cactus: bloom([659.25, 830.61, 987.77, 1318.5]),
     top: (x) => drawer(x, quack), middle: (x) => drawer(x, coin), bottom: (x) => drawer(x, mew),
   };

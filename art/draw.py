@@ -423,55 +423,60 @@ def leafplant(L, x, y):
 
 
 def person():
-    P = Layer(z=26)
-    cx = 202
-    # hoodie
-    body = poly((191, 141), (180, 145), (171, 150), (165, 158), (161, 171), (158, 186), (160, 192), (170, 196), (234, 196), (244, 192), (246, 186), (243, 171), (239, 158), (233, 150), (224, 145), (213, 141))
-    P.put(body, "#5b4b9c", 9)
-    rim(P, body, screen=2.4, neon=100.95, lamp=100.6)
-    # sleeves fold away from the back
-    for sx in (-1, 1):
-        P.mul(line((cx + sx * 29, 160), (cx + sx * 30, 172), (cx + sx * 28, 186), w=1), .55)
-        P.mul(line((cx + sx * 36, 168), (cx + sx * 32, 173)) | line((cx + sx * 39, 178), (cx + sx * 33, 181)), .75)
-    # neck
-    P.put(rect(196, 128, 13, 14), "#a86a4c", 5); P.mul(rect(196, 128, 13, 4), .7)
-    # hood
-    hood = poly((187, 141), (191, 137), (196, 138), (202, 141), (209, 138), (214, 137), (218, 141), (217, 148), (210, 155), (202, 158), (195, 155), (188, 148))
-    P.put(hood, "#7464c0", 6); rim(P, hood, screen=1.8, neon=100.4, lamp=100.3)
-    P.put(poly((194, 140), (202, 143), (211, 140), (208, 146), (202, 149), (197, 146)), "#352a66", 3)
-    # chair
-    chair = rrect(177, 161, 51, 37, 6); P.put(chair, "#34365e", 5); rim(P, chair, screen=1.4, neon=101.1, lamp=100.7)
-    P.put(rrect(181, 165, 43, 29, 4), "#3c3e68", 3)
-    for y in range(168, 192, 3):
-        P.mul(rect(184, y, 37, 1), .72)
-    P.put(rect(194, 161, 17, 3), "#d8527c", flat=True)
-    P.put(rect(199, 197, 7, 9), "#24253f", 3)
-    P.put(poly((176, 208), (182, 203), (222, 203), (228, 208)), "#2c2d4e", 3)
-    for sx in (-1, 1):
-        x = cx + sx * 38
-        P.put(rrect(x - 7 + (sx < 0), 183, 13, 4, 1), "#34365c", 2)
-        P.put(line((x, 187), (cx + sx * 24, 194), w=2), "#24253f", 2)
+    """Seen from behind, lit by the screen in front of him."""
+    P = Layer(z=26); cx = 202
+    mirror = lambda pts: [(2 * cx - x, y) for x, y in pts]
+    # upper arms reach forward to the keyboard, so they end at the elbow
+    for f in (list, mirror):
+        arm = poly(*f([(181, 146), (173, 150), (168, 157), (165, 167), (163, 177), (165, 183), (170, 186), (177, 185), (182, 178), (185, 160)]))
+        P.put(arm, "#5648a0", 8); rim(P, arm, screen=2.3, neon=100.8, lamp=100.5)
+        P.mul(line(*f([(168, 170), (172, 173), (177, 173)])) | line(*f([(166, 177), (171, 179), (176, 177)])), .62)
+        P.mul(line(*f([(169, 168), (173, 171)])), 1.5)
+    back = poly((193, 140), (184, 144), (178, 149), (177, 160), (179, 178), (182, 197), (222, 197), (225, 178), (227, 160), (226, 149), (220, 144), (211, 140))
+    P.put(back, "#6a5cba", 10); rim(P, back & (Y < 151), screen=2.3, neon=100.6, lamp=100.4)
+    for f in (list, mirror):
+        P.mul(line(*f([(178, 152), (177, 162), (179, 178)])), .45)
+        P.mul(line(*f([(183, 151), (186, 158), (187, 162)])), .7)
+    # neck, then the hood lying in folds around it
+    neck = rect(196, 128, 13, 14); P.put(neck, "#c08064", 6); P.emit(neck, "base", "#5a3740"); P.emit(neck & (Y < 137), "base", "#3a2230"); P.emit(neck & (X > 206), "base", "#47293a")
+    hood = poly((189, 137), (185, 142), (185, 148), (190, 155), (197, 160), (202, 162), (207, 160), (214, 155), (219, 148), (219, 142), (215, 137), (210, 141), (202, 143), (194, 141))
+    P.put(hood, "#7668c8", 7); rim(P, hood, screen=1.9, neon=100.35, lamp=100.3)
+    P.mul(line((190, 143), (194, 149), (202, 152), (210, 149), (214, 143), w=2), .5)
+    P.mul(line((188, 147), (193, 154), (202, 157), (211, 154), (216, 147)), .68)
+    P.mul(line((191, 141), (195, 147), (202, 150), (209, 147), (213, 141)), 1.5)
+    # the chair: padded back, two armrests under the elbows
+    for f in (list, mirror):
+        P.put(line(*f([(170, 188), (172, 195), (184, 199)]), w=2), "#34365f", 2)
+        rest = poly(*f([(161, 184), (180, 184), (181, 186), (180, 188), (162, 188), (160, 186)])); P.put(rest, "#6a6da8", 3); rim(P, rest, neon=100.6, lamp=100.5)
+    seat = poly((186, 164), (190, 160), (214, 160), (218, 164), (222, 178), (223, 191), (219, 198), (185, 198), (181, 191), (182, 178)); P.put(seat, "#3a3c68", 6); rim(P, seat, screen=1.8, neon=100.7, lamp=100.5)
+    pad = poly((189, 166), (191, 164), (213, 164), (215, 166), (218, 179), (218, 190), (216, 194), (188, 194), (186, 190), (186, 179)); P.put(pad, "#2a2b50", 5, every=.8)
+    for dx in (-10, -4, 3, 9):
+        P.mul(rect(cx + dx, 167, 1, 25), .5); P.mul(rect(cx + dx + 1, 167, 1, 25), 1.6)
+    P.put(rect(195, 161, 14, 2), "#ff5ab0", flat=True); P.emit(rect(195, 161, 14, 2), "base", "#a83478")
+    P.put(rect(199, 198, 7, 6), "#2b2c4e", 3); P.put(poly((180, 208), (184, 203), (220, 203), (224, 208)), "#34365f", 3)
     return P
 
 
 def head():
-    P = Layer(z=26)
-    # head: short hair, faded at the nape
-    skull = (ell(188, 104, 216, 133) | poly((190, 118), (214, 118), (212, 131), (208, 135), (196, 135), (192, 131))) & (Y < 134)
-    P.put(skull, "#4a3040", 11)
-    P.tint(skull & (Y >= 128) & (DITHER < (Y - 126) / 7), "#7a4c42")
-    P.tint(skull & (Y >= 132), "#8a5a48")
-    for a, b in (((193, 112), (197, 107)), ((199, 106), (205, 106)), ((209, 109), (212, 114)), ((197, 113), (201, 110)), ((204, 111), (208, 114)), ((194, 119), (196, 116)), ((201, 117), (205, 118)), ((209, 119), (210, 122)), ((198, 123), (201, 124))):
-        P.tint(line(a, b), "#6a4858")
-    rim(P, skull, screen=1.9, neon=100.9, lamp=100.7)
-    # headphones
-    band = arc(186, 101, 218, 135, 188, 352, 3); P.put(band, "#e6e8fa", 2)
-    P.put(arc(186, 101, 218, 135, 230, 310, 1), "#ffffff")
-    for x, s in ((184, 1), (214, -1)):
-        P.put(rrect(x, 113, 7, 15, 3), "#c8cdea", 4)
-        P.put(rrect(x + (0 if s > 0 else 5), 116, 2, 9, 1), "#5a5f94", flat=True)
-        P.emit(rect(x + (0 if s > 0 else 6), 118, 1, 5), "screen", "#6ff0ff")
-    rim(P, P.on, neon=100.75, lamp=100.5, screen=2.4)
+    P = Layer(z=26); cx = 202
+    skull = ell(187, 103, 217, 132) | poly((189, 118), (215, 118), (212, 131), (208, 135), (197, 135), (192, 131))
+    P.put(skull, "#3a2434", 10); P.emit(skull, "base", "#24141f")
+    fade = poly((193, 127), (211, 127), (209, 133), (207, 135), (197, 135), (195, 133)); P.emit(fade, "base", "#3a232c"); P.emit(fade & (Y > 131), "base", "#4e3038")
+    # headphones, with the hair falling over the ear pads
+    band = arc(185, 100, 219, 136, 192, 348, 3)
+    for x, s in ((183, 1), (213, -1)):
+        cup = rrect(x, 112, 9, 17, 4); pad = rrect(x + (6 if s > 0 else 0), 114, 3, 13, 1)
+        P.put(cup, "#cfd4f4", 4); P.emit(cup, "base", "#4c5088"); P.put(pad, "#2a2b4c", 2)
+        P.emit(rrect(x + (1 if s > 0 else 6), 115, 2, 11, 1), "base", "#9aa0da"); P.emit(rect(x + (2 if s > 0 else 6), 117, 1, 7), "screen", "#6ff0ff")
+    # hair swirls out from the crown in locks, with a band of shine across them
+    ox, oy, n = 206, 112, 15; dx, dy = X - ox, (Y - oy) * 1.05; r = np.hypot(dx, dy); t = np.arctan2(dy, dx) + r * .05; u = (t + .16 * np.sin(3 * t + 1) + .09 * np.sin(7 * t)) * n / (2 * math.pi)
+    lock, f = np.floor(u) % n, u - np.floor(u); tuft = skull & (Y < 130 + (f - .5) * 5)
+    P.put(tuft, "#4a2c3c", 9); P.emit(tuft, "base", "#2e1c2a")
+    P.emit(tuft & (f < .2) & (r > 4), "base", "#22131e"); P.emit(tuft & (f > .55) & (r > 4), "base", "#3a2332")
+    glint = 9.5 + 1.6 * np.sin(lock * 2.4); P.emit(tuft & (f > .35) & (abs(r - glint) < 2.2), "base", "#553544"); P.emit(tuft & (f > .6) & (abs(r - glint) < 1.1), "base", "#7e5262")
+    rim(P, tuft, screen=2.0, neon=100.9, lamp=100.7)
+    P.put(band, "#dfe2fa", 2); P.emit(band, "base", "#565a90"); P.emit(arc(185, 100, 219, 136, 215, 325), "base", "#aab0e6")
+    rim(P, band, neon=100.7, lamp=100.5, screen=2.2)
     return P
 
 

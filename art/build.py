@@ -339,15 +339,12 @@ def fireflies():
     return "".join(f'<g class="fly" style="animation-delay:-{k * .7:.1f}s;animation-duration:{3 + k % 3}s">{box(x - 1, y, 3, 1, "#8a9a30")}{box(x, y - 1, 1, 3, "#8a9a30")}{box(x, y, 1, 1, "#faffb0")}</g>' for k, (x, y) in enumerate(at))
 
 
-def hand(up):
-    """Enrique waves without looking away from the screen."""
-    A = Layer(z=26); dx = 4 if up else 0
-    sleeve = poly((230, 152), (238, 160), (253, 146), (251 + dx // 2, 132), (244 + dx // 2, 132), (243, 143)); A.put(sleeve, "#6a59b0", 5); rim(A, sleeve, screen=1.8, neon=100.5, lamp=100.5)
-    x = 247 + dx; A.put(rect(x - 3, 124, 7, 8), "#b87858", 3)
-    for i, h in enumerate((3, 4, 4, 3)): A.put(rect(x - 3 + i * 2, 124 - h, 1, h), "#c88868", flat=True)
-    A.put(rect(x - 5, 126, 2, 3), "#c88868", flat=True)
-    skin = A.on & (Y < 132) & ~sleeve; A.emit(skin, "base", "#96604f"); A.emit(skin & ~sh(skin, 1, 0) | skin & ~sh(skin, 0, 1), "base", "#d09a88")
-    return lit(A)
+def beat():
+    """He turns the music up: the headphones light up and the sound rolls out of them."""
+    s = "".join(f'<g class="hue" style="animation-delay:-{k * .4}s">{box(184, 115, 2, 11, c)}{box(219, 115, 2, 11, c)}{box(183, 117, 1, 7, c)}{box(221, 117, 1, 7, c)}</g>' for k, c in enumerate(("#ff5ab0", "#ffc850", "#5fe3e8")))
+    for k, c in enumerate(("#ff7ac0", "#b080ff", "#5fe3e8")):
+        r = 6 + k * 5; s += f'<g class="roll" style="animation-delay:{k * .1 - .5:.1f}s">{bits(arc(181 - r, 120 - r, 181 + r, 120 + r, 135, 225, 2) | arc(222 - r, 120 - r, 222 + r, 120 + r, -45, 45, 2), c)}</g>'
+    return s
 
 
 def art_():
@@ -360,7 +357,7 @@ def art_():
     s += "".join(f'<g class="steam" style="animation-delay:{i * 1.1}s">{box(286 + i * 2, 132, 1, 2, "#a8b0e8")}{box(287 + i * 2, 129, 1, 2, "#8088c0")}</g>' for i in range(3))
     s += '<g class="hot">' + "".join(f'<g class="puff" style="animation-delay:-{i * .45:.2f}s">{box(284 + i * 3 % 8, 131, 2, 2, "#c8d0ff")}{box(285 + i * 3 % 8, 127, 2, 3, "#8890d0")}</g>' for i in range(6)) + "</g>"
     s += f'<g class="rest">{lit(robot())}</g><g class="wave">{lit(robot(True))}</g>'
-    s += cats() + lit(person()) + f'<g class="nod">{lit(head())}</g><g class="hi"><g class="hand0">{hand(False)}</g><g class="hand1">{hand(True)}</g></g>'
+    s += cats() + lit(person()) + f'<g class="nod">{lit(head())}<g class="hi">{beat()}</g></g>'
     return s
 
 
@@ -451,7 +448,7 @@ def touch():
     s += "@keyframes thump{0%{opacity:1}35%,100%{opacity:.35}}.thump{animation:thump .75s steps(3) infinite}@keyframes note{0%{opacity:0;transform:none}12%,70%{opacity:1}50%{transform:translate(4px,-18px)}100%{opacity:0;transform:translate(-1px,-36px)}}.note{animation:note 3.3s steps(9) infinite}"
     s += "@keyframes puff{0%{opacity:0;transform:none}20%{opacity:.8}100%{opacity:0;transform:translate(3px,-26px)}}.puff{animation:puff 2.7s steps(13) infinite}"
     s += "@keyframes fly{0%,100%{opacity:.15;transform:none}30%{opacity:1;transform:translate(4px,-5px)}65%{opacity:.7;transform:translate(-3px,-9px)}}.fly{animation:fly 4s steps(6) infinite}"
-    s += "@keyframes hand{0%{opacity:1}50%,100%{opacity:0}}.hand0,.hand1{animation:hand .6s steps(1) infinite}.hand1{animation-delay:-.3s}@media (prefers-reduced-motion:reduce){.hand1{opacity:0}}"
+    s += "@keyframes hue{0%{opacity:1}33.3%,100%{opacity:0}}.hue{opacity:0;animation:hue 1.2s steps(1) infinite}@keyframes roll{0%{opacity:1}100%{opacity:.1}}.roll{animation:roll .5s steps(4) infinite}" + c("me", ".nod", "animation-duration:.5s")
     return s
 
 
