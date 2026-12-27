@@ -1,67 +1,29 @@
-# 👋 Hello, I'm **Enrique**  
+<h3 align="center">I'm Enrique. I build web apps, AI tools and smart contracts.</h3>
 
-### 🚀 Full-Stack Developer | AI Enthusiast | Blockchain Innovator  
+<p align="center"><img src="assets/banner.gif" width="100%" align="top" alt="Pixel art of Enrique coding on a stormy night. Lightning cuts the power, the cat wakes up, and only the blockchain on the shelf stays lit."><!-- mine --><img src="chain/block-0.svg" width="100%" align="top" alt="A robot mining block 1 in a cave under the room. Latest blocks: #0 by ejportega"><!-- /mine --><a href="https://github.com/ejportega/ejportega/issues/new?title=mine%3A+amber&body=Press+the+green+button+to+mine+your+block."><img src="assets/ore-amber.svg" width="20%" align="top" alt="Mine amber"></a><a href="https://github.com/ejportega/ejportega/issues/new?title=mine%3A+ruby&body=Press+the+green+button+to+mine+your+block."><img src="assets/ore-ruby.svg" width="20%" align="top" alt="Mine ruby"></a><a href="https://github.com/ejportega/ejportega/issues/new?title=mine%3A+emerald&body=Press+the+green+button+to+mine+your+block."><img src="assets/ore-emerald.svg" width="20%" align="top" alt="Mine emerald"></a><a href="https://github.com/ejportega/ejportega/issues/new?title=mine%3A+diamond&body=Press+the+green+button+to+mine+your+block."><img src="assets/ore-diamond.svg" width="20%" align="top" alt="Mine diamond"></a><a href="https://github.com/ejportega/ejportega/issues/new?title=mine%3A+amethyst&body=Press+the+green+button+to+mine+your+block."><img src="assets/ore-amethyst.svg" width="20%" align="top" alt="Mine amethyst"></a></p>
 
-Welcome to my GitHub! I am a passionate software developer with expertise in **Artificial Intelligence**, **Blockchain**, and **Full-Stack Development**. With a **Computer Science** background specializing in AI and extensive hands-on experience as a Software Engineer, I thrive on solving complex problems and delivering **scalable, high-performance** solutions. My focus lies in **building intelligent systems**, **decentralized applications**, and **cutting-edge software architectures** to drive innovation.  
+## This README is a real blockchain. Add your name to it.
 
-<p align="center">
-  <img src="https://user-images.githubusercontent.com/74038190/225813708-98b745f2-7d22-48cf-9150-083f1b00d6c9.gif" alt="GIF Animation">
-</p>
+**Click an ore, then submit the issue it opens.** A workflow hunts for a SHA-256 hash that starts with five zeros, links your block to the one before it and redraws the cave with your name in it. Give it a moment, then refresh.
 
----
+<!-- ledger -->
 
-## 🔥 **Skills & Technologies**  
+| Block | Miner | Ore | Hash |
+| :-- | :-- | :-- | :-- |
+| #0 | [ejportega](https://github.com/ejportega) | amethyst | `00000b5aaef9a62a` |
 
-### 🎯 **Artificial Intelligence & Data Science**  
-- 🤖 AI, Machine Learning, Data Science  
+<!-- /ledger -->
 
-### 🔗 **Blockchain & Web3**  
-- 🏆 Solidity, Smart Contracts, NFTs  
-- 🌐 Web3, Ethereum, Ronin  
-- 🔥 Foundry, Hardhat, Chainlink  
+One node, zero decentralization, honest proof of work. Don't trust it, check it:
 
-### 🌍 **Frontend Development**  
-- ⚛️ React.js, Angular, Vue.js  
-- 🌟 Next.js, Nuxt.js, Ionic, Electron  
-- 🎨 Tailwind CSS, Bootstrap, Angular Material, Material UI, Chakra UI  
+```sh
+git clone https://github.com/ejportega/ejportega && python3 ejportega/chain/chain.py verify
+```
 
-### 🏗 **Backend Development**  
-- 🚀 Spring Boot, Django, Flask, Laravel  
-- ⚡ Express.js, Node.js, NestJS  
+It's plain Python with no dependencies: [the chain](chain/chain.py), [the pixel renderer](chain/pixel.py) and [the workflow](.github/workflows/mine.yml).
 
-### 📱 **Mobile Development**  
-- 📱 Android (Java/Kotlin), iOS (Swift)  
+## What I build with
 
-### 💾 **Databases**  
-- 🗃 MongoDB, MySQL, PostgreSQL, Oracle, SQLite  
+<p><img src="assets/tools.svg" width="100%" alt="AI: Claude, MCP, LangGraph, PyTorch, Python, FastAPI; WEB3: Solidity, Ethereum, Chainlink, Foundry, wagmi, viem; APPS: TypeScript, React, Next.js, Angular, Kotlin, Swift; SERVER: Go, Node.js, NestJS, Django, Spring, Postgres; OPS: Docker, Actions, Redis, MongoDB, Linux, AWS"></p>
 
-### 🛠 **Other Technologies**  
-- 🖥 Linux, AWS, Digital Ocean, Heroku  
-- 🔧 Git, Cloud Computing, C#, Visual Basic  
-
----
-
-<div align="center">
-<img src="https://user-images.githubusercontent.com/74038190/212257454-16e3712e-945a-4ca2-b238-408ad0bf87e6.gif" width="100"><img src="https://user-images.githubusercontent.com/74038190/212257472-08e52665-c503-4bd9-aa20-f5a4dae769b5.gif" width="100">
-<img src="https://user-images.githubusercontent.com/74038190/212257468-1e9a91f1-b626-4baa-b15d-5c385dfa7ed2.gif" width="100">
-<img src="https://user-images.githubusercontent.com/74038190/212257465-7ce8d493-cac5-494e-982a-5a9deb852c4b.gif" width="100">
-<img src="https://user-images.githubusercontent.com/74038190/212257463-4d082cb4-7483-4eaf-bc25-6dde2628aabd.gif" width="100">
-<img src="https://user-images.githubusercontent.com/74038190/212257460-738ff738-247f-4445-a718-cdd0ca76e2db.gif" width="100">
-<img src="https://user-images.githubusercontent.com/74038190/212257467-871d32b7-e401-42e8-a166-fcfd7baa4c6b.gif" width="100">
-<img src="https://user-images.githubusercontent.com/74038190/212281756-450d3ffa-9335-4b98-a965-db8a18fee927.gif" width="100">
-<img src="https://user-images.githubusercontent.com/74038190/212280805-9bcb336b-8c55-46a8-abf8-ff286ab55472.gif" width="100">
-<img src="https://user-images.githubusercontent.com/74038190/212280823-79088828-a258-4a4d-8d6c-96315d5a07af.gif" width="100">
-<img src="https://user-images.githubusercontent.com/74038190/212281763-e6ecd7ef-c4aa-45b6-a97c-f33f6bb592bd.gif" width="100">
-<img src="https://user-images.githubusercontent.com/74038190/212281775-b468df30-4edc-4bf8-a4ee-f52e1aaddc86.gif" width="100">
-<img src="https://user-images.githubusercontent.com/74038190/212281780-0afd9616-8310-46e9-a898-c4f5269f1387.gif" width="100">
-  
-<img src="https://github.com/Anmol-Baranwal/Cool-GIFs-For-GitHub/assets/74038190/1a797f46-efe4-41e6-9e75-5303e1bbcbfa" width="100">
-<img src="https://github.com/Anmol-Baranwal/Cool-GIFs-For-GitHub/assets/74038190/29fd6286-4e7b-4d6c-818f-c4765d5e39a9" width="100">
-<img src="https://github.com/Anmol-Baranwal/Cool-GIFs-For-GitHub/assets/74038190/67f477ed-6624-42da-99f0-1a7b1a16eecb" width="100">
-<img src="https://github.com/Anmol-Baranwal/Cool-GIFs-For-GitHub/assets/74038190/3c16d4f2-b757-4c70-8f42-43d5dddd2c36" width="100">
-<img src="https://github.com/Anmol-Baranwal/Cool-GIFs-For-GitHub/assets/74038190/3fb2cdf6-8920-462e-87a4-95af376418aa" width="100">
-<img src="https://github.com/Anmol-Baranwal/Cool-GIFs-For-GitHub/assets/74038190/de038172-e903-4951-926c-755878deb0b4" width="100">
-<img src="https://github.com/Anmol-Baranwal/Cool-GIFs-For-GitHub/assets/74038190/398b19b1-9aae-4c1f-8bc0-d172a2c08d68" width="100">
-<img src="https://github.com/Anmol-Baranwal/Cool-GIFs-For-GitHub/assets/74038190/e0d299f2-767c-4c21-bd49-90f2a19f1a78" width="100">
-</div>
-<br><br>    
+If you mined a block, [follow me](https://github.com/ejportega) to see what gets built on top of it.
