@@ -5,10 +5,10 @@ from draw import *
 from build import bits, paths
 
 ROWS = [
-    ("AI", "#ff4fb4", "Claude MCP LangGraph PyTorch Python FastAPI"),
+    ("AI", "#ff4fb4", "Claude OpenAI MCP LangGraph PyTorch Python"),
     ("Apps", "#4fe0f0", "TypeScript React Next.js Angular Kotlin Swift"),
     ("Server", "#7cf08a", "Go Node.js NestJS Django Spring Postgres"),
-    ("Ops", "#ffb84a", "Docker Actions Redis MongoDB Linux AWS"),
+    ("Ops", "#ffb84a", "Docker Kubernetes Actions Redis Linux AWS"),
     ("Web3", "#9a7cff", "Ethereum Solana Canton Ronin Solidity Foundry"),
 ]
 PITCH = 41
