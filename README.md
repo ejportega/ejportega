@@ -5,5 +5,3 @@ I'm a senior software engineer working across AI, blockchain and full-stack. I s
 ### What I build with
 
 <img src="stack.svg" width="100%" alt="AI: Claude, MCP, LangGraph, PyTorch, Python, FastAPI. Apps: TypeScript, React, Next.js, Angular, Kotlin, Swift. Server: Go, Node.js, NestJS, Django, Spring, Postgres. Ops: Docker, Actions, Redis, MongoDB, Linux, AWS. Web3: Ethereum, Solana, Canton, Ronin, Solidity, Foundry.">
-
-<sub>The room is drawn in Python and runs on plain SVG and CSS. <a href="art">See how it's made.</a></sub>
