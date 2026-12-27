@@ -93,9 +93,67 @@ function makeRoomSounds(ctx, out) {
     if (on) { bell(t + at + 0.05, 880, 0.13, 0.9); bell(t + at + 0.16, 1318.5, 0.13, 1.2); } else bell(t + at + 0.05, 659.25, 0.12, 0.7);
   }
 
+  function network(on) { const t = now(); [0, 1, 2, 3].forEach((k) => { for (let i = 0; i < 3; i++) bell(t + k * 0.16 + i * 0.03, (on ? 330 * 1.5 ** k : 1114 / 1.5 ** k) * [1, 1.25, 1.5][i], 0.07, 0.5); }); }
+  function servers(on) { const t = now(); for (let i = 0; i < 22; i++) tick(t + i * 0.034, rand(1500, 4200), rand(0.3, 0.7), 0.012); for (const [i, f] of (on ? [523.25, 783.99] : [783.99, 523.25]).entries()) bell(t + 0.78 + i * 0.11, f, 0.13, 0.8); }
+  function chart(on) { const t = now(), n = on ? [392, 440, 415, 523.25, 587.33, 554.37, 659.25, 783.99] : [659.25, 523.25, 392]; n.forEach((f, i) => { tick(t + i * 0.07, 2600, 0.5, 0.012); bell(t + i * 0.07, f, 0.11, 0.35); }); }
+  function pour(on) {
+    const t = now(); if (!on) { bell(t, 1864, 0.12, 0.5); tick(t, 3000, 0.7, 0.02); return; }
+    const f = filter("bandpass", 480, 3); f.frequency.setValueAtTime(480, t); f.frequency.linearRampToValueAtTime(1500, t + 1.2);
+    chain(hiss(t, 1.4), f, env([[0.1, 0.55], [1.1, 0.5], [1.3, 0]], t));
+    for (let i = 0; i < 16; i++) { const a = rand(0.05, 1.15), b = 420 + a * 520 + rand(-80, 80); glide(t + a, "sine", [b, b * 1.5], 0.045, 0.09); }
+  }
+  function bloom(notes) { return (on) => { const t = now(); (on ? notes : notes.slice(0, 3).reverse()).forEach((f, i) => { bell(t + i * 0.09, f, 0.12, 0.9); tick(t + i * 0.09, 4800, 0.12, 0.03); }); }; }
+  function crickets(on) {
+    const t = now(); if (!on) { chain(hiss(t, 0.5), filter("bandpass", 2400, 0.8), env([[0.12, 0.2], [0.45, 0]], t)); return; }
+    for (let k = 0; k < 4; k++) for (let i = 0; i < 4; i++) glide(t + k * 0.55 + i * 0.05, "sine", [k % 2 ? 4500 : 4250, k % 2 ? 4600 : 4350], 0.035, 0.09);
+    [659.25, 987.77, 1318.5].forEach((f, i) => bell(t + 0.2 + i * 0.4, f, 0.07, 1.6));
+  }
+  function pages(on) {
+    const t = now(); for (let i = 0; i < (on ? 5 : 2); i++) { const f = filter("bandpass", 1800, 0.8); f.frequency.setValueAtTime(1500, t + i * 0.13); f.frequency.linearRampToValueAtTime(4200, t + i * 0.13 + 0.09); chain(hiss(t + i * 0.13, 0.13), f, env([[0.03, 0.6], [0.11, 0]], t + i * 0.13)); }
+    if (on) [587.33, 880, 1174.66].forEach((f, i) => bell(t + 0.6 + i * 0.1, f, 0.09, 1.2)); else chain(osc("sine", 110, t + 0.26, 0.15), env([[0.004, 0.5], [0.13, 0]], t + 0.26));
+  }
+  function hey(on) { const t = now(); chain(hiss(t, 0.3), filter("bandpass", 1100, 1), env([[0.08, 0.35], [0.26, 0]], t)); (on ? [523.25, 659.25, 783.99] : [659.25, 523.25]).forEach((f, i) => bell(t + 0.1 + i * 0.12, f, 0.14, 0.8)); }
+
+  function drawer(on, inside) {
+    const t = now(), f = filter("bandpass", 400, 1.2); f.frequency.setValueAtTime(on ? 320 : 620, t); f.frequency.linearRampToValueAtTime(on ? 620 : 320, t + 0.25);
+    chain(hiss(t, 0.32), f, env([[0.03, 0.8], [0.22, 0.6], [0.28, 0]], t)); chain(osc("sine", on ? 130 : 95, t + 0.25, 0.14), env([[0.003, 0.55], [0.12, 0]], t + 0.25)); tick(t + 0.25, 900, 0.7, 0.03);
+    if (on) inside(t + 0.36);
+  }
+  function quack(t) { for (const d of [0, 0.2]) { const v = env([[0.01, 0.6], [0.09, 0.45], [0.15, 0]], t + d), o = osc("sawtooth", 330, t + d, 0.17); o.frequency.linearRampToValueAtTime(230, t + d + 0.15); chain(o, filter("bandpass", 1250, 3), v); } }
+  function coin(t) { bell(t, 987.77, 0.18, 0.15); bell(t + 0.08, 1318.5, 0.2, 1.1); }
+  function mew(t) { const o = osc("sawtooth", 760, t, 0.4), f = filter("bandpass", 1500, 4); o.frequency.linearRampToValueAtTime(1080, t + 0.12); o.frequency.linearRampToValueAtTime(700, t + 0.36); chain(o, f, env([[0.04, 0.4], [0.2, 0.35], [0.36, 0]], t)); }
+
+  // the speakers keep playing until they are clicked again
+  let song;
+  function tunes(on) {
+    if (song) { clearInterval(song.timer); song.out.gain.setTargetAtTime(0, ctx.currentTime, 0.08); song = null; }
+    if (!on) return;
+    const out = ctx.createGain(), warm = filter("lowpass", 2600); out.gain.value = 0.75; warm.connect(out); out.connect(mix);
+    const beat = 0.375, chords = [[174.61, 220, 261.63, 329.63], [164.81, 196, 246.94, 293.66], [146.83, 174.61, 220, 261.63], [130.81, 164.81, 196, 246.94]], tune = [659.25, 0, 587.33, 523.25, 0, 440, 523.25, 0];
+    const play = (node, points, t) => { const g = ctx.createGain(); g.gain.setValueAtTime(0, t); for (const [a, v] of points) g.gain.linearRampToValueAtTime(v, t + a); chain(node, g, warm); };
+    let step = 0, at = now() + 0.05;
+    const fill = () => {
+      // the page may have slept in the background, so never schedule into the past
+      if (at < ctx.currentTime) at = now();
+      for (; at < ctx.currentTime + 1.6; at += beat, step++) {
+        const chord = chords[(step >> 3) % 4], s = step % 8, swing = s % 2 ? 0.05 : 0;
+        if (s === 0 || s === 5) chord.forEach((f, i) => play(osc("triangle", f, at + i * 0.012, 2.1), [[0.02, s ? 0.05 : 0.09], [0.6, 0.045], [2, 0]], at + i * 0.012));
+        if (s === 0 || s === 3) play(osc("sine", chord[0] / 2, at, 0.8), [[0.02, 0.28], [0.7, 0]], at);
+        if (s === 0 || s === 5) { const k = osc("sine", 130, at, 0.25); k.frequency.exponentialRampToValueAtTime(46, at + 0.1); play(k, [[0.004, 0.6], [0.22, 0]], at); }
+        if (s === 2 || s === 6) { const f = filter("bandpass", 1700, 0.7); chain(hiss(at, 0.16), f); play(f, [[0.003, 0.3], [0.14, 0]], at); }
+        { const f = filter("highpass", 6500); chain(hiss(at + swing, 0.06), f); play(f, [[0.002, s % 2 ? 0.07 : 0.12], [0.04, 0]], at + swing); }
+        if (tune[s] && (step >> 3) % 2) play(osc("sine", tune[s], at + swing, 0.7), [[0.01, 0.1], [0.6, 0]], at + swing);
+      }
+    };
+    song = { out, timer: setInterval(fill, 300) }; fill();
+  }
+
   // true means the switch has been clicked away from how the room starts
   return {
     neon: (x) => neon(!x), bulb: (x) => lampSwitch(!x), pc: (x) => computer(!x), sky: (x) => (x ? sunrise() : rain()),
     kitty: (x) => (x ? meow() : purr()), bot: robot, orb: hologram, mon: screen,
+    wall: network, rack: servers, side: chart, mug: pour, fern: crickets, books: pages, me: hey, tunes,
+    vine: bloom([523.25, 587.33, 659.25, 783.99, 880, 1046.5]), cactus: bloom([659.25, 830.61, 987.77, 1318.5]),
+    top: (x) => drawer(x, quack), middle: (x) => drawer(x, coin), bottom: (x) => drawer(x, mew),
   };
 }
