@@ -1,8 +1,8 @@
-<a href="mind/mind.svg?plain=1"><picture><source media="(prefers-color-scheme: dark)" srcset="mind/mind.svg#dark"><img src="mind/mind.svg#light" width="100%" alt="A small neural network, live. Questions are typed at the top, light runs through its neurons, and the answers appear on a GitHub contribution graph. Who made you? Enrique. What is he? Engineer. Is this a gif? No. So what are you? CSS. How many weights? 10,283. What does he build? Software. What does he teach it? To think. Who am I? It has no idea."></picture></a>
+<a href="https://github.com/ejportega/ejportega/blame/main/mind/mind.svg#L3"><picture><source media="(prefers-color-scheme: dark)" srcset="mind/mind.svg#dark"><img src="mind/mind.svg#light" width="100%" alt="A small neural network, live. Questions are typed at the top, light runs through its neurons, and the answers appear on a GitHub contribution graph. Who made you? Enrique. What is he? Engineer. Is this a gif? No. So what are you? CSS. How many weights? 10,283. What does he build? Software. What does he teach it? To think. Who am I? It has no idea."></picture></a>
 
 ### That's not a GIF. It's a neural network, and your browser is running it.
 
-GitHub strips scripts out of a README, but an image can bring its own stylesheet, and CSS can do arithmetic. So I trained a network whose 10,283 weights *are* the CSS. It reads each question one keystroke at a time and works out its answer again for every frame you see. [Look at the source.](mind/mind.svg?plain=1)
+GitHub strips scripts out of a README, but an image can bring its own stylesheet, and CSS can do arithmetic. So I trained a network whose 10,283 weights *are* the CSS. It reads each question one keystroke at a time and works out its answer again for every frame you see. [Look at the source.](https://github.com/ejportega/ejportega/blame/main/mind/mind.svg#L3)
 
 I'm Enrique, a senior software engineer. I build intelligent systems, from the model to the product around it, and I'm happiest when the constraints say it can't be done.
 

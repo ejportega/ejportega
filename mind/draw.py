@@ -17,14 +17,17 @@ from glyphs import COLS, ROWS
 from net import HIDDEN, INPUTS, SHAPES, WEIGHTS, Net, embed
 
 # GitHub's own colours, so the picture sits in the page instead of on top of it. The README picks a
-# theme with mind.svg#dark or mind.svg#light; opened any other way, the image follows the system.
-DARK = "--ink:#f0f6fc;--mute:#9198a1;--l0:#151b23;--l1:#033a16;--l2:#196c2e;--l3:#2ea043;--l4:#56d364;--on:#39d353;--hot:#7ee787"
-LIGHT = "--ink:#1f2328;--mute:#59636e;--l0:#eff2f5;--l1:#aceebb;--l2:#4ac26b;--l3:#2da44e;--l4:#116329;--on:#1f883d;--hot:#116329"
+# theme with mind.svg#dark or mind.svg#light. Opened any other way, the image follows the system and
+# paints its own background, because it can't know what it is lying on.
+DARK = "--page:#0d1117;--ink:#f0f6fc;--mute:#9198a1;--l0:#151b23;--l1:#033a16;--l2:#196c2e;--l3:#2ea043;--l4:#56d364;--on:#39d353;--hot:#7ee787"
+LIGHT = "--page:#fff;--ink:#1f2328;--mute:#59636e;--l0:#eff2f5;--l1:#aceebb;--l2:#4ac26b;--l3:#2da44e;--l4:#116329;--on:#1f883d;--hot:#116329"
 THEME = f"""svg{{{DARK}}}
 @media(prefers-color-scheme:light){{svg{{{LIGHT}}}}}
 svg:has(#dark:target){{{DARK}}}
-svg:has(#light:target){{{LIGHT}}}"""
-VIEWS = '<g id="dark"/><g id="light"/>'
+svg:has(#light:target){{{LIGHT}}}
+#page{{width:100%;height:100%;fill:var(--page)}}
+svg:has(:target) #page{{fill:none}}"""
+VIEWS = '<g id="dark"/><g id="light"/><rect id="page"/>'
 MONO = "ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace"
 SANS = "-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif"
 
