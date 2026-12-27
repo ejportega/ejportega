@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Enrique's room</title>
+<meta name="description" content="Senior software engineer. I build intelligent systems. Step inside and touch things.">
+<style>
+html,body{height:100%;margin:0;background:#0b0918}
+#room,#room>svg{display:block;width:100%;height:100%}
+:root:has(#mute:checked) .loud,:root:not(:has(#mute:checked)) .quiet{visibility:hidden}
+</style>
+<div id="room"></div>
+<script src="art/sound.js"></script>
+<script>
+const SOUND = `{{sound}}`;
+const read = (text) => document.importNode(new DOMParser().parseFromString(text, "image/svg+xml").documentElement, true);
+fetch("inside.svg").then((r) => r.text()).then((text) => {
+  const svg = read(text); svg.append(...read(SOUND).childNodes); document.getElementById("room").append(svg);
+  const mute = document.getElementById("mute"); let ctx, sounds;
+  try { mute.checked = localStorage.muted === "1"; } catch {}
+  svg.addEventListener("change", ({ target }) => {
+    if (target === mute) {
+      try { localStorage.muted = mute.checked ? "1" : "0"; } catch {}
+      if (ctx) mute.checked ? ctx.suspend() : ctx.resume();
+      return;
+    }
+    if (mute.checked) return;
+    // browsers only allow sound after a click, so it starts here
+    if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); sounds = makeRoomSounds(ctx, ctx.destination); }
+    ctx.resume().then(() => sounds[target.id](target.checked));
+  });
+});
+</script>
+</html>
