@@ -115,7 +115,7 @@ def code():
 
 def hello():
     s = box(140, 86, 124, 49, "#10142e")
-    a, b = "Senior software engineer", "I build intelligent systems"
+    a, b = "Senior software engineer", "AI, blockchain, full-stack"
     s += bits(text(202 - width(a) // 2, 88, a), "#ffe6b8") + bits(text(202 - width(b) // 2, 95, b), "#7ff0ea")
     s += box(144, 107, 30, 1, "#4c56a0") + box(230, 107, 30, 1, "#4c56a0")
     for i in range(14):  # a quiet waveform either side of the head
@@ -369,7 +369,7 @@ def sound_switch():
 
 
 def page(body, style, extra=""):
-    label = "A pixel-art room at night. Enrique codes at a desk with a cat, a robot and a rainy city outside. The screen says: Senior software engineer. I build intelligent systems."
+    label = "A pixel-art room at night. Enrique codes at a desk with a cat, a robot and a rainy city outside. The screen says: Senior software engineer. AI, blockchain, full-stack."
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-label="{label}" shape-rendering="crispEdges"><style>{(COMMON + growing() + style + STILL).strip()}</style>'
             f'<svg width="{W}" height="{H}">{body}</svg>{extra}</svg>')
 
