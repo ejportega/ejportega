@@ -1,3 +1,3 @@
-<p align="center"><a href="https://ejportega.github.io/ejportega/"><img src="room.svg" width="100%" align="top" alt="A pixel-art room at night. Enrique codes at a desk with a cat, a robot and a rainy city outside. The screen says: Senior software engineer. AI, blockchain, full-stack."><img src="enter.svg" width="100%" align="top" alt="Enter the room. Click anything. It all works."></a></p>
+<p align="center"><a href="https://enqop.github.io/enqop/"><img src="room.svg" width="100%" align="top" alt="A pixel-art room at night. Enrique codes at a desk with a cat, a robot and a rainy city outside. The screen says: Senior software engineer. AI, blockchain, full-stack."><img src="enter.svg" width="100%" align="top" alt="Enter the room. Click anything. It all works."></a></p>
 
 <p align="center">Been quiet here, busy elsewhere. Contributing more on GitHub in 2027. Let's build and scale together. 🚀</p>

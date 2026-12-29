@@ -428,7 +428,7 @@ def controls():
             s += f'<foreignObject x="{x}" y="{y}" width="{w}" height="{h}"><{tag} title="{n}" style="width:{w}px;height:{h}px"/></foreignObject>'
     a, b = "Click around the room.", "Back to GitHub"
     s += f'<g class="hint">{bits(text(10, 201, a), "#c8b8f0")}</g>'
-    return s + f'<a href="https://github.com/ejportega"><rect x="{386 - width(b)}" y="197" width="{width(b) + 8}" height="11" fill="#0000"/>{bits(text(390 - width(b), 201, b), "#7fe0e8")}</a>'
+    return s + f'<a href="https://github.com/enqop"><rect x="{386 - width(b)}" y="197" width="{width(b) + 8}" height="11" fill="#0000"/>{bits(text(390 - width(b), 201, b), "#7fe0e8")}</a>'
 
 
 def touch():
